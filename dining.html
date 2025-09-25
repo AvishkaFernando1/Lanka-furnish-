@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dining - LankaFurnish</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Dining Page Specific Styles */
+        .dining-hero {
+            background: linear-gradient(135deg, #fff3e0 0%, #f3e5f5 100%);
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dining-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(45deg, #9c27b0, #e91e63);
+            clip-path: polygon(25% 0%, 100% 0%, 75% 100%, 0% 100%);
+            opacity: 0.1;
+            animation: slideInRight 1.5s ease-out;
+        }
+
+        .dining-hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            animation: fadeInLeft 1.2s ease-out 0.3s both;
+        }
+
+        .dining-hero h1 {
+            font-size: 3.5rem;
+            color: #4a148c;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .dining-hero h1 span {
+            color: #9c27b0;
+            display: inline-block;
+            animation: bounceIn 1s ease-out 0.8s both;
+        }
+
+        .dining-hero p {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .dining-features {
+            padding: 4rem 5%;
+            background: #fff;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: #f3e5f5;
+            padding: 2.5rem;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(156, 39, 176, 0.1);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease-out forwards;
+            cursor: pointer;
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.2s; }
+        .feature-card:nth-child(2) { animation-delay: 0.4s; }
+        .feature-card:nth-child(3) { animation-delay: 0.6s; }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(156, 39, 176, 0.15);
+            background: linear-gradient(135deg, #f3e5f5, #fff);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #9c27b0, #e91e63);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Make entire product card clickable */
+        .product-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-card.clicked {
+            animation: productClick 0.3s ease-out;
+        }
+
+        @keyframes productClick {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+
+        .click-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(156, 39, 176, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .product-card:hover .click-overlay {
+            opacity: 1;
+        }
+
+        .dining-products {
+            padding: 6rem 5%;
+            background: #f5f5f5;
+        }
+
+        .dining-products .product-card {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .dining-products .product-card:nth-child(1) { animation-delay: 0.1s; }
+        .dining-products .product-card:nth-child(2) { animation-delay: 0.2s; }
+        .dining-products .product-card:nth-child(3) { animation-delay: 0.3s; }
+        .dining-products .product-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 0.1;
+                transform: translateX(0);
+            }
+        }
+
+        .back-button {
+            position: fixed;
+            top: 100px;
+            left: 20px;
+            background: #9c27b0;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(156, 39, 176, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1s forwards;
+        }
+
+        .back-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(156, 39, 176, 0.4);
+            background: #e91e63;
+        }
+
+        @media (max-width: 768px) {
+            .dining-hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .dining-hero p {
+                font-size: 1.1rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .back-button {
+                width: 45px;
+                height: 45px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Back Button -->
+    <button class="back-button" onclick="window.location.href='index.html'">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+
+    <!-- Dining Hero Section -->
+    <section class="dining-hero">
+        <div class="container">
+            <div class="dining-hero-content">
+                <h1>Elegant <span>Dining</span></h1>
+                <p>Transform your dining experience with our exquisite collection of dining furniture. From intimate family meals to grand entertaining.</p>
+                <a href="#dining-products" class="cta-button">Explore Collection</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="dining-features">
+        <div class="container">
+            <h2 class="section-title">Why Choose Our Dining Sets?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3>Perfect for Entertaining</h3>
+                    <p>Spacious designs that accommodate family gatherings and dinner parties with style and comfort.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <h3>Premium Craftsmanship</h3>
+                    <p>Expertly crafted with attention to detail, ensuring both beauty and functionality for everyday use.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3>Design Versatility</h3>
+                    <p>Available in various styles from modern minimalist to traditional elegance to match any interior.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="dining-products" id="dining-products">
+        <div class="container">
+            <h2 class="section-title">Our Dining Collection</h2>
+            <div class="product-grid">
+                <!-- Dining Products -->
+                <div class="product-card" onclick="showProductDetails(9)">
+                    <div class="click-overlay"></div>
+                    <span class="product-badge" style="background: #9c27b0;">Luxury</span>
+                    <div class="product-actions">
+                        <button class="wishlist-btn" title="Add to Wishlist" onclick="event.stopPropagation(); addToWishlist(9)">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <button class="quick-view" title="Quick View" onclick="event.stopPropagation(); quickView(9)">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                    <a href="#" class="product-image-link" onclick="event.stopPropagation()">
+                        <div class="product-image-container">
+                            <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=300&fit=crop&crop=center" alt="Marble Dining Set" class="product-image">
+                        </div>
+                    </a>
+                    <div class="product-info">
+                        <span class="product-category">Luxury Dining</span>
+                        <a href="#" class="product-title-link" onclick="event.stopPropagation()">
+                            <h3 class="product-title">Marble Dining Set</h3>
+                        </a>
+                        <div class="product-price-container">
+                            <span class="product-price">Rs. 200,000</span>
+                            <div class="product-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <span class="rating-count">(5.0)</span>
+                            </div>
+                        </div>
+                        <button class="add-to-cart" data-id="9" onclick="event.stopPropagation(); addToCart(9)">
+                            <i class="fas fa-shopping-cart"></i>
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+
+                <div class="product-card" onclick="showProductDetails(10)">
+                    <div class="click-overlay"></div>
+                    <span class="product-badge">Popular</span>
+                    <div class="product-actions">
+                        <button class="wishlist-btn" title="Add to Wishlist" onclick="event.stopPropagation(); addToWishlist(10)">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <button class="quick-view" title="Quick View" onclick="event.stopPropagation(); quickView(10)">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                    <a href="#" class="product-image-link" onclick="event.stopPropagation()">
+                        <div class="product-image-container">
+                            <img src="https://images.unsplash.com/photo-1540932239986-30128078f3c5?w=400&h=300&fit=crop&crop=center" alt="Wooden Dining Table" class="product-image">
+                        </div>
+                    </a>
+                    <div class="product-info">
+                        <span class="product-category">Classic Dining</span>
+                        <a href="#" class="product-title-link" onclick="event.stopPropagation()">
+                            <h3 class="product-title">Wooden Dining Table</h3>
+                        </a>
+                        <div class="product-price-container">
+                            <span class="product-price">Rs. 85,000</span>
+                            <div class="product-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <span class="rating-count">(4.5)</span>
+                            </div>
+                        </div>
+                        <button class="add-to-cart" data-id="10" onclick="event.stopPropagation(); addToCart(10)">
+                            <i class="fas fa-shopping-cart"></i>
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+
+                <div class="product-card" onclick="showProductDetails(11)">
+                    <div class="click-overlay"></div>
+                    <span class="product-badge">New</span>
+                    <div class="product-actions">
+                        <button class="wishlist-btn" title="Add to Wishlist" onclick="event.stopPropagation(); addToWishlist(11)">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <button class="quick-view" title="Quick View" onclick="event.stopPropagation(); quickView(11)">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                    <a href="#" class="product-image-link" onclick="event.stopPropagation()">
+                        <div class="product-image-container">
+                            <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=300&fit=crop&crop=center" alt="Modern Glass Table" class="product-image">
+                        </div>
+                    </a>
+                    <div class="product-info">
+                        <span class="product-category">Modern Dining</span>
+                        <a href="#" class="product-title-link" onclick="event.stopPropagation()">
+                            <h3 class="product-title">Modern Glass Table</h3>
+                        </a>
+                        <div class="product-price-container">
+                            <span class="product-price">Rs. 110,000</span>
+                            <div class="product-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                                <span class="rating-count">(4.0)</span>
+                            </div>
+                        </div>
+                        <button class="add-to-cart" data-id="11" onclick="event.stopPropagation(); addToCart(11)">
+                            <i class="fas fa-shopping-cart"></i>
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+
+                <div class="product-card" onclick="showProductDetails(12)">
+                    <div class="click-overlay"></div>
+                    <div class="product-actions">
+                        <button class="wishlist-btn" title="Add to Wishlist" onclick="event.stopPropagation(); addToWishlist(12)">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <button class="quick-view" title="Quick View" onclick="event.stopPropagation(); quickView(12)">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                    <a href="#" class="product-image-link" onclick="event.stopPropagation()">
+                        <div class="product-image-container">
+                            <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=300&fit=crop&crop=center" alt="Extendable Dining Set" class="product-image">
+                        </div>
+                    </a>
+                    <div class="product-info">
+                        <span class="product-category">Functional</span>
+                        <a href="#" class="product-title-link" onclick="event.stopPropagation()">
+                            <h3 class="product-title">Extendable Dining Set</h3>
+                        </a>
+                        <div class="product-price-container">
+                            <span class="product-price">Rs. 135,000</span>
+                            <div class="product-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <span class="rating-count">(4.5)</span>
+                            </div>
+                        </div>
+                        <button class="add-to-cart" data-id="12" onclick="event.stopPropagation(); addToCart(12)">
+                            <i class="fas fa-shopping-cart"></i>
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/script.js"></script>
+    <script>
+        // Add entrance animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate feature cards on scroll
+            const observerOptions = {
+                threshold: 0.2,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.feature-card').forEach(card => {
+                observer.observe(card);
+            });
+
+            // Add click functionality to feature cards
+            document.querySelectorAll('.feature-card').forEach((card, index) => {
+                card.addEventListener('click', () => {
+                    switch(index) {
+                        case 0:
+                            showNotification('🍽️ Perfect for family gatherings and dinner parties!', 'success');
+                            break;
+                        case 1:
+                            showNotification('👑 Expertly crafted with attention to every detail!', 'info');
+                            break;
+                        case 2:
+                            showNotification('🎨 Available in modern, classic, and traditional styles!', 'info');
+                            break;
+                    }
+                });
+            });
+        });
+
+        // Product interaction functions
+        function showProductDetails(productId) {
+            const productCard = document.querySelector(`[onclick="showProductDetails(${productId})"]`);
+            productCard.classList.add('clicked');
+
+            setTimeout(() => {
+                productCard.classList.remove('clicked');
+                showNotification(`Viewing dining set details for item #${productId}`, 'info');
+            }, 300);
+        }
+
+        function addToWishlist(productId) {
+            const wishlistBtn = document.querySelector(`[onclick="event.stopPropagation(); addToWishlist(${productId})"]`);
+            const icon = wishlistBtn.querySelector('i');
+
+            icon.classList.toggle('fas');
+            icon.classList.toggle('far');
+
+            if (icon.classList.contains('fas')) {
+                showNotification(`❤️ Added dining set to wishlist!`, 'success');
+            } else {
+                showNotification(`🤍 Removed dining set from wishlist`, 'info');
+            }
+        }
+
+        function quickView(productId) {
+            showNotification(`🔍 Quick view for dining set #${productId}`, 'info');
+        }
+
+        function addToCart(productId) {
+            const button = document.querySelector(`[onclick="event.stopPropagation(); addToCart(${productId})"]`);
+            const originalText = button.innerHTML;
+
+            button.innerHTML = '<i class="fas fa-check"></i> Added!';
+            button.style.background = '#4caf50';
+
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.style.background = '';
+                showNotification(`🛒 Dining set added to cart!`, 'success');
+                // Redirect to cart page after a short delay
+                setTimeout(() => {
+                    window.location.href = 'cart.html';
+                }, 800);
+            }, 1500);
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.custom-notification');
+            existingNotifications.forEach(notification => notification.remove());
+
+            const notification = document.createElement('div');
+            notification.className = `custom-notification ${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <span class="notification-message">${message}</span>
+                    <button class="notification-close" onclick="this.parentElement.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            // Add styles
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${type === 'success' ? '#4caf50' : type === 'error' ? '#f44336' : '#9c27b0'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 10000;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+                max-width: 300px;
+                font-family: 'Poppins', sans-serif;
+            `;
+
+            const content = notification.querySelector('.notification-content');
+            content.style.cssText = `
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 15px;
+            `;
+
+            const closeBtn = notification.querySelector('.notification-close');
+            closeBtn.style.cssText = `
+                background: none;
+                border: none;
+                color: white;
+                cursor: pointer;
+                padding: 5px;
+                border-radius: 3px;
+                transition: background 0.2s;
+            `;
+
+            document.body.appendChild(notification);
+
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        // Smooth scroll for CTA button
+        document.querySelector('.cta-button').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelector('#dining-products').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        });
+    </script>
+</body>
+</html>

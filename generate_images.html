@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Generator for LankaFurnish</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .image-box {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        canvas {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #eee;
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 10px 2px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .controls {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>LankaFurnish Image Generator</h1>
+    <p>Click on the buttons below to generate and download placeholder images for your furniture store website.</p>
+    
+    <div class="controls">
+        <button onclick="generateAllImages()">Generate All Images</button>
+        <button onclick="downloadAll()">Download All as ZIP</button>
+    </div>
+    
+    <div class="container" id="imageContainer">
+        <!-- Images will be generated here -->
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+    <script>
+        // Image configurations
+        const images = [
+            { id: 'hero-sofa', name: 'Hero Sofa', width: 800, height: 600, color: '#ffb74d', text: 'Hero Sofa' },
+            { id: 'sofa-category', name: 'Sofas', width: 400, height: 300, color: '#8d6e63', text: 'Sofas' },
+            { id: 'bed-category', name: 'Beds', width: 400, height: 300, color: '#a1887f', text: 'Beds' },
+            { id: 'dining-category', name: 'Dining', width: 400, height: 300, color: '#bcaaa4', text: 'Dining' },
+            { id: 'office-category', name: 'Office', width: 400, height: 300, color: '#d7ccc8', text: 'Office' },
+            { id: 'sofa1', name: 'Modern Velvet Sofa', width: 400, height: 300, color: '#5d4037', text: 'Sofa 1' },
+            { id: 'table1', name: 'Wooden Dining Table', width: 400, height: 300, color: '#8d6e63', text: 'Table 1' },
+            { id: 'bed1', name: 'King Size Bed', width: 400, height: 300, color: '#6d4c41', text: 'Bed 1' },
+            { id: 'chair1', name: 'Ergonomic Chair', width: 400, height: 300, color: '#a1887f', text: 'Chair 1' },
+            { id: 'coffee-table', name: 'Coffee Table', width: 400, height: 300, color: '#bcaaa4', text: 'Coffee Table' },
+            { id: 'bookshelf', name: 'Bookshelf', width: 400, height: 300, color: '#8d6e63', text: 'Bookshelf' },
+            { id: 'dining-chairs', name: 'Dining Chairs', width: 400, height: 300, color: '#a1887f', text: 'Dining Chairs' },
+            { id: 'tv-stand', name: 'TV Stand', width: 400, height: 300, color: '#6d4c41', text: 'TV Stand' },
+            { id: 'customer1', name: 'Customer', width: 200, height: 200, color: '#d7ccc8', text: 'Customer', isRound: true },
+            { id: 'offer-bg', name: 'Offer Background', width: 1200, height: 400, color: '#5d4037', text: 'Special Offer 20% OFF' }
+        ];
+
+        // Generate a single image
+        function generateImage(config) {
+            return new Promise((resolve) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = config.width;
+                canvas.height = config.height;
+                const ctx = canvas.getContext('2d');
+                
+                // Draw background
+                ctx.fillStyle = config.color;
+                
+                if (config.isRound) {
+                    // For profile pictures
+                    ctx.beginPath();
+                    ctx.arc(config.width / 2, config.height / 2, Math.min(config.width, config.height) / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // For regular images
+                    ctx.fillRect(0, 0, config.width, config.height);
+                }
+                
+                // Add text
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                // Calculate font size based on canvas size
+                const fontSize = Math.min(config.width, config.height) * 0.1;
+                ctx.font = `bold ${fontSize}px Arial`;
+                
+                // Split text into multiple lines if needed
+                const words = config.text.split(' ');
+                let line = '';
+                let y = (config.height / 2) - ((words.length - 1) * fontSize * 0.6) / 2;
+                
+                for (let i = 0; i < words.length; i++) {
+                    const testLine = line + words[i] + ' ';
+                    const metrics = ctx.measureText(testLine);
+                    
+                    if (metrics.width > config.width * 0.9 && i > 0) {
+                        ctx.fillText(line.trim(), config.width / 2, y);
+                        line = words[i] + ' ';
+                        y += fontSize * 1.2;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                ctx.fillText(line.trim(), config.width / 2, y);
+                
+                // Add a subtle pattern
+                if (!config.isRound) {
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                    ctx.lineWidth = 2;
+                    for (let x = 0; x < config.width; x += 40) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, 0);
+                        ctx.lineTo(x, config.height);
+                        ctx.stroke();
+                    }
+                    for (let y = 0; y < config.height; y += 40) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, y);
+                        ctx.lineTo(config.width, y);
+                        ctx.stroke();
+                    }
+                }
+                
+                // Convert to data URL
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                
+                // Create image element
+                const img = new Image();
+                img.src = dataUrl;
+                img.alt = config.name;
+                img.style.maxWidth = '100%';
+                
+                // Create container
+                const container = document.createElement('div');
+                container.className = 'image-box';
+                container.id = `${config.id}-container`;
+                
+                // Add image to container
+                container.appendChild(img);
+                
+                // Add download button
+                const btn = document.createElement('button');
+                btn.textContent = `Download ${config.name}`;
+                btn.onclick = () => downloadImage(dataUrl, `${config.id}.jpg`);
+                container.appendChild(btn);
+                
+                // Add to DOM
+                document.getElementById('imageContainer').appendChild(container);
+                
+                resolve({
+                    id: config.id,
+                    dataUrl: dataUrl,
+                    name: `${config.id}.jpg`
+                });
+            });
+        }
+        
+        // Generate all images
+        async function generateAllImages() {
+            const container = document.getElementById('imageContainer');
+            container.innerHTML = 'Generating images...';
+            
+            const results = [];
+            for (const imgConfig of images) {
+                const result = await generateImage(imgConfig);
+                results.push(result);
+            }
+            
+            // Save to localStorage for ZIP download
+            localStorage.setItem('generatedImages', JSON.stringify(results));
+            
+            return results;
+        }
+        
+        // Download a single image
+        function downloadImage(dataUrl, filename) {
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Download all images as ZIP
+        async function downloadAll() {
+            const results = JSON.parse(localStorage.getItem('generatedImages')) || [];
+            
+            if (results.length === 0) {
+                alert('Please generate images first');
+                return;
+            }
+            
+            const zip = new JSZip();
+            const imgFolder = zip.folder('lankafurnish-images');
+            
+            // Add each image to the zip
+            for (const img of results) {
+                const base64Data = img.dataUrl.split(',')[1];
+                imgFolder.file(img.name, base64Data, { base64: true });
+            }
+            
+            // Generate the zip file
+            const content = await zip.generateAsync({ type: 'blob' });
+            
+            // Create download link
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(content);
+            link.download = 'lankafurnish-images.zip';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Generate all images when page loads
+            generateAllImages();
+        });
+    </script>
+</body>
+</html>
